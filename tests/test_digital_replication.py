@@ -34,3 +34,16 @@ def test_intraday_leadlag_coverage():
     assert len(h2) == 15
     assert (h2["n_hours"] >= 24).all()
     assert (h2["ecm_lambda"] < 0).all()
+
+
+def test_dec19_realized_settlement_audit():
+    df = pd.read_csv(PROC / "dec19_settlement_audit.csv")
+    assert len(df) == 22
+    assert df["realized_y"].notna().all()
+    eps = 1e-6
+    y = df["realized_y"].values
+    p_bl = np.clip(df["deribit_bl"].values, eps, 1.0 - eps)
+    p_nd2 = np.clip(df["deribit_nd2"].values, eps, 1.0 - eps)
+    ll_bl = -np.mean(y * np.log(p_bl) + (1.0 - y) * np.log(1.0 - p_bl))
+    ll_nd2 = -np.mean(y * np.log(p_nd2) + (1.0 - y) * np.log(1.0 - p_nd2))
+    assert ll_bl < ll_nd2

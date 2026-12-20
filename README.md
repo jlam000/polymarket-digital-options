@@ -21,6 +21,9 @@ This repository contains the data, econometric pipeline, unit tests, and manuscr
 | **H2 (Intraday Lead-Lag & ECM)** | $15$ near-ATM contracts ($95$–$143$ hourly obs) | Deribit Granger-causes Polymarket in $10/15$ contracts ($p < 0.05$); spreads mean-revert in $15/15$ contracts with **$2.35\text{h}$ median half-life**. |
 | **H3 (FOMC vs. CME `ZQ`)** | Jan/Mar/Apr 2027 FOMC + $21$-day daily `ZQ` panel | `NegRisk` sums are arbitrage-free (`0.9980`–`1.0015`). Jan 2027 expected move ($+20.76\text{ bps}$) tracks day-adjusted `ZQG27 - ZQF27` ($+21.46\text{ bps}$) at **$r = 0.9403$** ($R^2 = 0.8841$). |
 | **H4 (CLOB Microstructure)** | $N = 63$ two-sided CLOB books | Spreads widen with $p(1-p)$ and narrow with $\ln(T)$ ($R^2 = 0.5350$). Median crypto ToB depth is **\$96** vs. **\$940** for Fed FOMC; only $1/55$ crypto contracts clears half-spread by $> 2\text{¢}$. |
+| **Out-of-Sample Settlement** | $N = 22$ Dec 19 contracts (`BTC` $\$46{,}815.5$, `ETH` $\$1{,}543.35$) | All $22/22$ settled cleanly. Deribit $P_{\text{BL}}$ achieves lowest Log-Loss (**`0.0863`** vs. Polymarket `0.0889` and flat-vol `0.0965`), penalising Polymarket's longshot tail overpricing. |
+
+> **Automated Daily Data Collector:** `.github/workflows/daily_archive.yml` runs daily at `01:30 UTC` (`09:30 HKT`) via `scripts/07_archive_daily.py` to accumulate Polymarket L2 CLOB books, realized settlements, Deribit BTC/ETH option chains, and CME `ZQ` futures in `data/archive/`.
 
 ---
 
