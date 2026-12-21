@@ -1,0 +1,314 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{Do Prediction Markets Price Digital Options Efficiently? Evidence from Polymarket, Deribit, and CME Fed Funds Futures}}
+\author{Dr.\ Tsz Leung Lam \\ \small Independent Researcher, Hong Kong \\ \small Replication Archive: \url{https://github.com/jlam000/polymarket-digital-options}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluate whether decentralized Central Limit Order Book (CLOB) prediction markets price state-contingent claims consistently with institutional derivatives markets. Matching $N = 55$ live European binary crypto-threshold contracts on Polymarket (\texttt{Bitcoin} and \texttt{Ethereum} above strike $K$ across three daily expiries) against variance-time-interpolated Deribit option surfaces, and matching $N = 15$ Federal Open Market Committee (FOMC) policy-rate contracts against CME 30-Day Fed Funds (\texttt{ZQ}) futures over 21 trading days, we test four pre-registered hypotheses. First (\textbf{H1}), after exact 9-hour expiry alignment and Breeden-Litzenberger volatility-skew adjustment, Polymarket digital probabilities track Deribit option surfaces with a mean absolute error (MAE) of \textbf{$0.575\%$} (vs. $1.262\%$ under flat-volatility $\mathcal{N}(d_2)$) and correlate \textbf{$0.9966$} with model-free Deribit call-spread digitals. However, Polymarket exhibits a statistically significant \textbf{favourite-longshot bias}: regressing $(P_{\text{Poly}} - P_{\text{BL}})$ on $(0.5 - P_{\text{BL}})$ yields $\beta = +0.0094$ (HC3 SE $= 0.0018$, $t = 5.195$, $p < 0.0001$, $R^2 = 0.2556$), reflecting $+0.49\%$ overpricing of deep out-of-the-money longshots ($P_{\text{BL}} < 0.15$, $p = 0.0023$) and $-0.52\%$ underpricing of deep in-the-money favorites ($P_{\text{BL}} > 0.85$, $p = 0.0001$). Second (\textbf{H2}), across $15$ near-at-the-money contracts ($95$--$143$ hourly observations), Deribit 1-hour spot-implied probabilities Granger-cause Polymarket updates in $10/15$ contracts ($p < 0.05$), and cross-market spreads mean-revert significantly in all $15/15$ contracts with a median half-life of \textbf{$2.35$ hours}. Third (\textbf{H3}), Polymarket FOMC \texttt{NegRisk} outcome sums remain arbitrage-free (\texttt{1.0015} January, \texttt{0.9985} March, \texttt{0.9980} April 2027), and the Polymarket-implied January 2027 expected rate move ($+20.76\text{ bps}$) tracks day-adjusted CME \texttt{ZQG27 - ZQF27} expectations ($+21.46\text{ bps}$) with a daily correlation of \textbf{$r = 0.9403$} ($p = 2.44 \times 10^{-10}$, OLS $R^2 = 0.8841$). Fourth (\textbf{H4}), live CLOB spreads ($N = 63$ two-sided books; median $0.80\text{¢}$) widen with binary variance $p(1-p)$ and narrow with $\ln(T)$ ($R^2 = 0.5350$), while median top-of-book crypto depth is only \textbf{\$96} (vs. \textbf{\$940} for Fed FOMC markets). Only $1/55$ crypto contracts clears Polymarket's half-spread by $> 2\text{¢}$, explaining why small retail-scale tail biases persist in equilibrium. Finally, an \textbf{out-of-sample settlement audit} across all $22$ December 19 contracts confirms that Deribit Breeden-Litzenberger achieves the lowest Log-Loss (\texttt{0.0863} vs. Polymarket \texttt{0.0889} and flat-vol $\mathcal{N}(d_2)$ \texttt{0.0965}), directly penalising Polymarket's longshot tail overpricing.
+
+\textbf{JEL Classification:} G12, G13, G14 \textbf{Keywords:} Prediction markets, digital options, Breeden-Litzenberger, Polymarket, Deribit, Fed Funds futures, favourite-longshot bias \textbf{Replication Code \& Data:} \texttt{https://github.com/jlam000/polymarket-digital-options}
+
+\emph{Disclaimer: The views and analysis in this paper are solely those of the author in an independent research capacity and do not represent those of any current or former employer.}
+\end{abstract}
+
+\noindent\textbf{JEL Classification:} G12, G13, G14 \quad \textbf{arXiv Suggested Archive:} \texttt{q-fin.PR, q-fin.TR} \\
+\noindent\textbf{Keywords:} Crypto Derivatives, Market Microstructure, Econometrics
+\vspace{0.5em}
+\hrule
+\vspace{0.8em}
+
+\section*{1. Introduction}
+
+Economically, a binary prediction-market contract paying $\$1.00$ if an underlying event occurs at maturity $T$ and $\$0.00$ otherwise is a \textbf{European digital (cash-or-nothing) option} with risk-neutral value $e^{-rT}\mathbb{Q}(A)$. On traditional fixed-income, currencies, and commodities (FICC) derivatives desks, digital payoffs are neither priced by intuition nor isolated from linear and vanilla markets: FOMC policy-decision binaries are calibrated directly to 30-day Fed Funds (\texttt{ZQ}) and SOFR (\texttt{SR3}) futures strips, while foreign-exchange and equity digitals are replicated and hedged via tight call spreads across the implied-volatility smile.
+
+Crypto-native prediction markets---led by Polymarket's Polygon-settled Central Limit Order Book (CLOB)---have recently scaled to multi-million-dollar liquidity on both \textbf{macro policy events} (\texttt{Fed Decision in January?}) and \textbf{short-dated crypto price thresholds} (\texttt{Bitcoin above \$K on date T?}). Because those exact underlying risks trade simultaneously on mature derivatives exchanges (\textbf{Deribit} for BTC/ETH options and \textbf{CME} for Fed Funds futures), Polymarket provides an ideal natural laboratory to test whether decentralized event-contract orderbooks enforce no-arbitrage parity with institutional derivatives surfaces, or exhibit retail behavioural biases.
+
+\subsection*{1.1 Research Context and Companion Study}
+
+This working paper is the second empirical study in a series written by a Hong Kong-based derivatives professional with FICC sales and trading experience and a completed DBA, following a companion analysis of centralised-versus-on-chain Solana perpetual funding dynamics (Lam, 2026). Where the first study examined linear carry and liquidation mechanics, the present paper examines \textbf{non-linear option-surface replication, volatility skew, and short-end interest-rate calibration}---comparing Polymarket's CLOB quotes against institutional benchmarks using pre-registered hypotheses and fully replicable public data.
+
+\section*{2. Institutional Plumbing and Literature Review}
+
+\subsection*{2.1 Digital Option Plumbing: Expiry Offsets and Inverse Coin Quotes}
+
+Direct comparison between Polymarket binary shares and Deribit vanilla options requires resolving two structural conventions before estimation:
+
+\begin{enumerate}
+\item \textbf{The 9-hour expiry offset:} Deribit daily crypto options (\texttt{19DEC26}, \texttt{20DEC26}, \texttt{21DEC26}, \texttt{22DEC26}) expire at \textbf{08:00 UTC}. Polymarket's \texttt{"Bitcoin above \_\_\_"} and \texttt{"Ethereum above \_\_\_"} threshold markets settle at \textbf{17:00 UTC} (12:00 PM Eastern Time). At our snapshot timestamp (\texttt{2026-12-18 16:58 UTC}), \texttt{19DEC26 08:00 UTC} has $T_1 \approx 15.0\text{ hours}$ remaining, \texttt{19DEC26 17:00 UTC} has $T_{\text{Poly}} \approx 24.0\text{ hours}$, and \texttt{20DEC26 08:00 UTC} has $T_2 \approx 39.0\text{ hours}$. Benchmarking Polymarket against \texttt{19DEC26} alone omits 9 hours of variance ($37.5\%$ of total contract life). We therefore interpolate total variance $\sigma^2(K, T) T$ and synthetic forwards $F_T$ linearly in time between bracketing Deribit expiries $T_1$ and $T_2$:
+\end{enumerate}
+
+\begin{equation}
+\sigma^2(K, T_{\text{Poly}}) T_{\text{Poly}} = w \cdot \sigma_1^2(K) T_1 + (1 - w) \cdot \sigma_2^2(K) T_2, \quad w = \frac{T_2 - T_{\text{Poly}}}{T_2 - T_1}.
+\end{equation}
+
+\begin{enumerate}
+\item \textbf{Breeden-Litzenberger skew adjustment and coin-denominated Deribit quotes:} On a naive flat-volatility Black-76 grid, a European call digital is worth $\mathcal{N}(d_2)$ (ignoring the negligible overnight USD discount factor over 1--3 days). Under a non-flat implied-volatility smile $\sigma(K)$, differentiating the call price with respect to strike yields the \textbf{Breeden-Litzenberger (1978)} skew-adjusted digital probability:
+\end{enumerate}
+
+\begin{equation}
+P_{\text{BL}}(S_T > K) = \mathcal{N}(d_2) - \phi(d_2)\sqrt{T_{\text{Poly}}}\, K\, \frac{\partial \sigma}{\partial K},
+\end{equation}
+
+where $\phi(\cdot)$ is the standard normal density and $\partial \sigma / \partial K$ is estimated via central finite differences ($\pm 1\%$ strike step) on Deribit's live \texttt{mark\_iv} curve. For model-free static call-spread replication across Deribit's discrete strike grid ($K_1 < K < K_2$), note that Deribit \texttt{get\_book\_summary\_by\_currency} reports option premiums in \textbf{base coin (BTC or ETH)} rather than USD; multiplying by the expiry's \texttt{underlying\_price} ($F$) converts premiums to USD before dividing by $(K_2 - K_1)$.
+
+\begin{enumerate}
+\item \textbf{FOMC calendar weighting in 30-day Fed Funds (\texttt{ZQ}) futures:} A CME 30-Day Fed Funds future settles at $100 - \bar{r}_{\text{month}}$, where $\bar{r}_{\text{month}}$ is the arithmetic average of the daily effective federal funds rate across all calendar days in the contract month (Gürkaynak, Sack, \& Swanson, 2007). For the January 2027 FOMC meeting (January 26--27, 2027), approximately 5 of 31 days in January carry the post-meeting rate while February (\texttt{ZQG27}) reflects the full post-meeting rate. Thus the implied meeting move is approximated by scaling \texttt{(ZQG27 - ZQF27) × 100 bps} by $31 / 26$.
+\end{enumerate}
+
+\subsection*{2.2 Literature Review}
+
+Three strands of literature frame our hypotheses:
+
+\begin{itemize}
+\item \textbf{State-contingent claims and option-implied densities:} Breeden and Litzenberger (1978) establish that the risk-neutral cumulative distribution function equals one plus the strike derivative of European call prices, directly linking digital options to call spreads and volatility skew.
+\item \textbf{Prediction market calibration and favourite-longshot bias:} Wolfers and Zitzewitz (2004) survey prediction markets as probability aggregators, while Snowberg and Wolfers (2010) document the \textbf{favourite-longshot bias}---systematic overpricing of low-probability outcomes and underpricing of high-probability favorites driven by misperceptions of tail probabilities.
+\item \textbf{Monetary policy expectations:} Gürkaynak, Sack, and Swanson (2007) demonstrate how 30-day Fed Funds futures (\texttt{ZQ}) extract clean market-implied expectations of near-term FOMC target-rate moves.
+\end{itemize}
+
+Our contribution bridges all three: testing whether crypto-native prediction CLOBs enforce Breeden-Litzenberger skew parity against Deribit and policy-rate parity against CME \texttt{ZQ} futures, and quantifying the microstructural limits to arbitrage in live Level-2 orderbooks.
+
+\section*{3. Data and Pre-Registered Hypotheses}
+
+All datasets were collected on 2026-12-18 (\textasciitilde{}16:58 UTC) from unauthenticated public REST endpoints (Table 1). Note that Deribit lists 1,008 active BTC option contracts (\texttt{spot = \$45,497.94}) and 800 active ETH option contracts (\texttt{spot = \$1,503.98}), while Deribit SOL options currently have \texttt{0} active contracts; accordingly, our crypto digital analysis covers \textbf{BTC and ETH}.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Source / Series & Endpoint & Coverage & Observations \\
+\midrule
+\textbf{Polymarket Crypto Digitals} & \texttt{gamma-api.polymarket.com/events} + \texttt{clob.polymarket.com/book} & 5 events (\texttt{BTC} Dec 19/20/21; \texttt{ETH} Dec 19/20) & 55 contracts (48 two-sided books) \\
+\textbf{Polymarket FOMC Digitals} & \texttt{gamma-api.polymarket.com/events} + \texttt{clob.polymarket.com/book} & \texttt{Fed Decision in Jan / Mar / Apr 2027} & 15 contracts (15 two-sided books) \\
+\textbf{Polymarket Price History} & \texttt{data-api.polymarket.com/v2/prices-history} & \texttt{1w} (300s) crypto; \texttt{1m} (1800s) FOMC & 102,882 rows across 70 tokens \\
+\textbf{Deribit Option Chains} & \texttt{deribit.com/api/v2/public/get\_book\_summary\_by\_currency} & \texttt{BTC} \& \texttt{ETH} all live expiries & 1,008 BTC + 800 ETH contracts \\
+\textbf{Deribit 1h Klines} & \texttt{deribit.com/api/v2/public/get\_tradingview\_chart\_data} & \texttt{BTC-PERPETUAL} \& \texttt{ETH-PERPETUAL} (14d) & 337 hourly bars each \\
+\textbf{CME Fed Funds Futures} & Yahoo Finance \texttt{ZQF27.CBT} -- \texttt{ZQJ27.CBT} \& \texttt{ZQ=F} & 3-month daily closes & 325 rows (5 contracts) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection*{Pre-Registered Hypotheses (H1--H4)}
+
+\begin{itemize}
+\item \textbf{H1 (Crypto Digital Replication \& Favourite-Longshot Bias):} Polymarket crypto-threshold prices deviate from variance-interpolated, skew-adjusted Deribit Breeden-Litzenberger probabilities and exhibit a favourite-longshot bias (overpricing tail longshots near $0$ and underpricing favorites near $1$).
+\item \textbf{H2 (Intraday Lead-Lag \& Mean Reversion):} Across near-ATM contracts ($0.15 \le \bar{p} \le 0.85$), hourly Polymarket probability changes lag Deribit spot-implied probability changes (Granger causality) and mean-revert via an error-correction mechanism (ECM).
+\item \textbf{H3 (FOMC Macro Calibration vs. CME \texttt{ZQ}):} Polymarket \texttt{NegRisk} FOMC probability sums remain bounded near $1.000$, and Polymarket-implied expected policy-rate moves track CME 30-day Fed Funds futures (\texttt{ZQ}) expectations over daily horizons.
+\item \textbf{H4 (Microstructure Liquidity \& Limits to Arbitrage):} CLOB spreads and top-of-book depth vary systematically with binary variance $p(1-p)$ and log time-to-expiry $\ln(T)$, preventing midpoint discrepancies from surviving live half-spreads.
+\end{itemize}
+
+\section*{4. Empirical Results}
+
+\subsection*{4.1 H1: Skew-Adjusted Parity and the Favourite-Longshot Bias}
+
+Across $N = 55$ matched European digital contracts (\texttt{33} BTC, \texttt{22} ETH), incorporating Deribit's local implied-volatility skew cuts pricing error by \textbf{more than half}: MAE drops from \textbf{$1.262\%$} (RMSE $2.076\%$) under naive flat-volatility $\mathcal{N}(d_2)$ to \textbf{$0.575\%$} (median $0.34\%$, RMSE $0.860\%$) under Breeden-Litzenberger $P_{\text{BL}}$, which correlates \textbf{$0.9966$} with model-free Deribit call-spread digitals ($N = 22$ interior straddling strikes; call-spread MAE $2.659\%$ due to discrete $\$1{,}000$--$\$2{,}000$ Deribit strike spacing). An adjacent-strike monotonicity audit across the 5 ladders detects only \textbf{$3 / 50$ violations}, all confined to sub-half-cent tails (\texttt{ETH Dec 19} $\$1{,}800$--$\$2{,}000$ at \texttt{0.0025--0.0035}; \texttt{ETH Dec 20} $\$1{,}100$--$\$1{,}200$ at \texttt{0.9940--0.9950}).
+
+Crucially, while the overall mean difference $(P_{\text{Poly}} - P_{\text{BL}})$ is statistically indistinguishable from zero ($+0.11\%$, SE $= 0.12\%$, $t = 0.979$, $p = 0.3317$; Wilcoxon $p = 0.5918$), disaggregating across probability regimes reveals a textbook \textbf{favourite-longshot bias} (Table 2 and Figure 1).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Regime / Test ($N = 55$) & $n$ & Estimate / Mean Gap & SE (HC3 / Sample) & $t$-stat & $p$-value \\
+\midrule
+Overall Mean $(P_{\text{Poly}} - P_{\text{BL}})$ & 55 & $+0.11\%$ & $0.12\%$ & $0.979$ & $0.3317$ \\
+\textbf{FLB OLS:} $(P_{\text{Poly}} - P_{\text{BL}}) \sim (0.5 - P_{\text{BL}})$ & 55 & $\beta = +0.0094$ & $0.0018$ (HC3) & $5.195$ & $< 0.0001$ \\
+\textbf{Longshots} ($P_{\text{BL}} < 0.15$) & 27 & \textbf{$+0.49\%$} & $0.14\%$ & $3.39$ & $0.0023$ \\
+\textbf{Body} ($0.15 \le P_{\text{BL}} \le 0.85$) & 7 & $+0.59\%$ & $0.42\%$ & $1.42$ & $0.2052$ \\
+\textbf{Favorites} ($P_{\text{BL}} > 0.85$) & 21 & \textbf{$-0.52\%$} & $0.10\%$ & $-5.07$ & $0.0001$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Polymarket participants systematically overpay by roughly half a cent for low-probability longshots ($< 15\%$) and underpay by half a cent for high-probability favorites ($> 85\%$).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig1_h1_digital_flb.png}
+\caption{Figure 1: Polymarket vs. Deribit Skew-Adjusted Digitals and Favourite-Longshot Bias}
+\end{figure}
+
+\subsection*{4.2 H2: Intraday Lead-Lag and Rapid Error Correction}
+
+Testing all $15$ near-ATM crypto digital contracts with at least $24$ hourly overlapping observations (\texttt{95}--\texttt{143} hours each) confirms that Polymarket tracks Deribit spot-implied probabilities tightly while lagging short-term spot moves (Table 3 and Figure 2).
+
+\begin{itemize}
+\item \textbf{Contemporaneous tracking:} Hourly probability-change correlations $\text{Corr}(\Delta P_{\text{Deribit}, t}, \Delta P_{\text{Poly}, t})$ average \textbf{$0.8532$} (median $0.8932$, range $0.5523$--$0.9458$).
+\item \textbf{Price-discovery leadership:} Deribit 1-hour spot-implied changes \textbf{Granger-cause} Polymarket changes ($p < 0.05$) in \textbf{$10 / 15$ contracts} ($p < 0.01$ in $9 / 15$, reaching $p = 4.80 \times 10^{-7}$ on \texttt{ETH \$1,500} Dec 20 and $p = 6.22 \times 10^{-6}$ on \texttt{BTC \$44,000} Dec 19), compared with $5 / 15$ in the reverse direction.
+\item \textbf{Mean reversion:} The cross-market spread $(P_{\text{Poly}, t} - P_{\text{Deribit}, t})$ exhibits statistically significant error correction ($p < 0.05$) in \textbf{all $15 / 15$ contracts}, with a median half-life of \textbf{$2.35\text{ hours}$} (mean $3.21\text{ hours}$, range $0.74\text{h}$--$10.10\text{h}$).
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Representative Contract (Near-ATM) & $N_{\text{hrs}}$ & $r_0$ ($\Delta P$) & Granger Der $\to$ Poly $p$ & ECM $\lambda$ (HAC SE) & Half-Life (hrs) \\
+\midrule
+\texttt{BTC > \$44,000} (Dec 19) & 143 & $0.9331$ & $6.22 \times 10^{-6}$ & $-0.1469$ ($p = 0.0017$) & $4.36\text{h}$ \\
+\texttt{BTC > \$46,000} (Dec 19) & 143 & $0.9129$ & $6.48 \times 10^{-6}$ & $-0.0663$ ($p = 0.0133$) & $10.10\text{h}$ \\
+\texttt{BTC > \$46,000} (Dec 20) & 119 & $0.6662$ & $2.14 \times 10^{-4}$ & $-0.4123$ ($p = 0.0024$) & $1.30\text{h}$ \\
+\texttt{BTC > \$44,000} (Dec 21) & 95 & $0.9391$ & $5.58 \times 10^{-5}$ & $-0.2138$ ($p = 0.0009$) & $2.88\text{h}$ \\
+\texttt{ETH > \$1,500} (Dec 19) & 143 & $0.8928$ & $1.29 \times 10^{-5}$ & $-0.5345$ ($p = 0.0000$) & $0.91\text{h}$ \\
+\texttt{ETH > \$1,500} (Dec 20) & 119 & $0.7740$ & $4.80 \times 10^{-7}$ & $-0.6063$ ($p = 0.0001$) & $0.74\text{h}$ \\
+\textbf{All 15 Contracts (Median / Mean)} & \textbf{95--143} & \textbf{$0.893 / 0.853$} & \textbf{10/15 sig. ($p<0.05$)} & \textbf{15/15 sig. ($p<0.05$)} & \textbf{$2.35\text{h} / 3.21\text{h}$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig2_h2_intraday_leadlag.png}
+\caption{Figure 2: Intraday Probability Tracking and ECM Half-Lives}
+\end{figure}
+
+\subsection*{4.3 H3: FOMC Macro Digital Calibration vs. CME Fed Funds Futures (\texttt{ZQ})}
+
+On the macroeconomic side, Polymarket's \texttt{NegRisk} multi-outcome structure enforces tight sum-to-one discipline across all three 2027 FOMC events:
+
+\begin{itemize}
+\item \textbf{January 2027 FOMC:} $\sum P_{\text{mid}} = 1.0015$ ($\sum P_{\text{bid}} = 0.9900$, $\sum P_{\text{ask}} = 1.0130$), implying $E[\Delta r]_{\text{Poly}} = \mathbf{+20.76\text{ bps}}$.
+\item \textbf{March 2027 FOMC:} $\sum P_{\text{mid}} = 0.9985$ ($\sum P_{\text{bid}} = 0.9860$, $\sum P_{\text{ask}} = 1.0110$), implying $E[\Delta r]_{\text{Poly}} = \mathbf{+13.38\text{ bps}}$.
+\item \textbf{April 2027 FOMC:} $\sum P_{\text{mid}} = 0.9980$ ($\sum P_{\text{bid}} = 0.9770$, $\sum P_{\text{ask}} = 1.0190$), implying $E[\Delta r]_{\text{Poly}} = \mathbf{+3.56\text{ bps}}$.
+\end{itemize}
+
+Because buying all five outcomes costs $\$1.011$--$\$1.019$ at the ask and selling all five yields $\$0.977$--$\$0.990$ at the bid, \textbf{zero actionable \texttt{NegRisk} arbitrage exists}.
+
+Comparing Polymarket's January 2027 expected policy move against CME 30-Day Fed Funds futures (\texttt{ZQF27.CBT = 95.830} $\to 4.170\%$, \texttt{ZQG27.CBT = 95.650} $\to 4.350\%$, \texttt{ZQH27.CBT = 95.560} $\to 4.440\%$, \texttt{ZQJ27.CBT = 95.465} $\to 4.535\%$) over $N = 21$ overlapping trading days yields strong daily co-movement (Figure 3):
+
+\begin{itemize}
+\item \textbf{Latest alignment:} Polymarket implies \textbf{$+20.76\text{ bps}$} for January 2027 vs. \textbf{$+21.46\text{ bps}$} from day-adjusted \texttt{ZQG27 - ZQF27} (\texttt{+18.00 bps} raw); cumulatively across January + March 2027, Polymarket implies \textbf{$+34.18\text{ bps}$} vs. \textbf{$+36.50\text{ bps}$} from \texttt{ZQJ27 - ZQF27} ($r = 0.8133$, $p = 7.37 \times 10^{-6}$).
+\item \textbf{Daily tracking regression ($N = 21$ days):} Daily correlation for January 2027 is \textbf{$r = 0.9403$} ($p = 2.44 \times 10^{-10}$). Regressing $\text{Poly\_Jan\_bps}$ on $\text{ZQ\_adj\_Jan\_bps}$ gives $\alpha = -9.17\text{ bps}$ (HAC SE $= 2.67$, $p = 0.0006$) and $\beta = 1.3281$ (HAC SE $= 0.1431$, $t = 9.28$, $p = 1.71 \times 10^{-20}$, $R^2 = 0.8841$), with a persistent mean gap of \textbf{$-3.09\text{ bps}$} (std $1.12\text{ bps}$) reflecting term/risk premia in \texttt{ZQ} futures or Polymarket's discrete bucket clamping.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig3_h3_fomc_vs_zq.png}
+\caption{Figure 3: Jan 2027 FOMC Expected Policy Move vs. CME ZQ Futures}
+\end{figure}
+
+\subsection*{4.4 H4: CLOB Microstructure Liquidity and Limits to Arbitrage}
+
+Across all $70$ inspected Polymarket contracts (\texttt{55} crypto, \texttt{15} Fed FOMC), $63$ have active two-sided CLOB books and $7$ crypto tail contracts are one-sided/empty. Table 4 and Figure 4 summarise the CLOB liquidity regressions (HC3 robust SEs).
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+Dependent Variable ($N = 63$) & $p(1-p)$ Coeff & $p$-value & $\ln(T_{\text{hrs}})$ Coeff & $p$-value & $R^2$ \\
+\midrule
+\textbf{Bid-Ask Spread} (mean $0.84\text{¢}$, med $0.80\text{¢}$) & $+0.0568$ & $< 0.0001$ & $-0.0013$ & $0.0001$ & $0.5350$ \\
+\textbf{$\ln(\text{Top-of-Book USD Depth})$} & $+11.4015$ & $0.0044$ & $+0.3375$ & $0.0504$ & $0.1742$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two microstructure facts explain why the H1 tail bias ($+0.49\% / -0.52\%$) persists without being arbitraged away:
+
+\begin{enumerate}
+\item \textbf{Liquidity concentrates in the body and in macro markets:} Median top-of-book depth is only \textbf{\$96} across two-sided crypto threshold books (25th percentile \textbf{\$6}, 75th percentile \textbf{\$1,426}), versus \textbf{\$940} (25th percentile \textbf{\$201}, 75th percentile \textbf{\$3,657}) for Fed FOMC markets---nearly $10\times$ deeper. In the deep tails ($p(1-p) \to 0$), top-of-book liquidity evaporates exponentially ($\beta_{p(1-p)} = +11.40$, $p = 0.0044$).
+\item \textbf{Net-of-spread arbitrage audit:} While $3 / 55$ crypto contracts exhibit midpoint deviations $|P_{\text{Poly, mid}} - P_{\text{BL}}| > 2\text{¢}$, \textbf{only $1 / 55$ contracts} survives Polymarket's half-spread by $> 2\text{¢}$ ($0$ actionable buys, $1$ actionable sell)---before subtracting Deribit call-spread bid-ask costs and cross-venue margin capital.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig4_h4_clob_microstructure.png}
+\caption{Figure 4: Polymarket CLOB Spreads and Top-of-Book Depth}
+\end{figure}
+
+\subsection*{4.5 Out-of-Sample Realized Settlement Audit (December 19 Expiry)}
+
+Twenty-four hours after our initial snapshot (\texttt{2026-12-18 16:58 UTC}), the $22$ December 19 contracts (\texttt{Bitcoin above \_\_\_} and \texttt{Ethereum above \_\_\_}, $11$ strikes each) settled at \texttt{2026-12-19 17:00 UTC}. At settlement, Deribit \texttt{BTC-PERPETUAL} closed at \textbf{\$46,815.50} (above \texttt{BTC} $\$46{,}000$, below $\$48{,}000$) and \texttt{ETH-PERPETUAL} closed at \textbf{\$1,543.35} (above \texttt{ETH} $\$1{,}500$, below $\$1{,}600$). All $22/22$ Polymarket contracts resolved strictly monotonically with realized spot (\texttt{1.0} for all strikes $\le \$46{,}000$ BTC and $\le \$1{,}500$ ETH; \texttt{0.0} above).
+
+Evaluating the pre-expiry 24-hour forecasts from Section 4.1 against the realized binary settlements $Y_i \in \{0, 1\}$ using proper scoring rules yields Table 5.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcc}
+\toprule
+Pricing Model ($N = 22$ Settled Contracts) & Brier Score $\frac{1}{N}\sum(p_i - Y_i)^2$ & Log-Loss $-\frac{1}{N}\sum[Y_i\ln p_i + (1-Y_i)\ln(1-p_i)]$ \\
+\midrule
+\textbf{Deribit Breeden-Litzenberger ($P_{\text{BL}}$, skew-adjusted)} & $0.030395$ & \textbf{$0.086273$} \\
+\textbf{Polymarket CLOB Midpoint ($P_{\text{Poly}}$)} & \textbf{$0.029629$} & $0.088896$ \\
+\textbf{Deribit Naive Flat-Vol $\mathcal{N}(d_2)$} & $0.032256$ & $0.096461$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Two conclusions emerge from the out-of-sample settlement audit:
+
+\begin{enumerate}
+\item \textbf{Skew parity dominates flat volatility out of sample:} Both Polymarket ($0.0296 / 0.0889$) and Deribit $P_{\text{BL}}$ ($0.0304 / 0.0863$) outperform naive flat-volatility $\mathcal{N}(d_2)$ ($0.0323 / 0.0965$) on \textbf{both} Brier Score and Log-Loss.
+\item \textbf{Log-Loss penalises Polymarket's longshot bias:} Because Log-Loss weights extreme tail probabilities heavily whereas Brier Score is quadratic and dominated by near-ATM contracts (\texttt{BTC \$46k} at $34.0\%$ vs. $33.6\%$, \texttt{ETH \$1,500} at $54.9\%$ vs. $53.4\%$, both of which realized \texttt{1.0}), Deribit $P_{\text{BL}}$ achieves the lowest overall Log-Loss (\texttt{0.0863} vs. \texttt{0.0889}) precisely because it avoided Polymarket's $0.25\%$--$4.30\%$ overpricing of deep OTM longshots that expired worthless.
+\end{enumerate}
+
+\section*{5. Discussion, Limitations, and Conclusion}
+
+\subsection*{5.1 Limitations}
+
+\begin{enumerate}
+\item \textbf{Short cross-sectional crypto snapshot and 21-day FOMC window:} While our intraday history spans $102{,}882$ price-history points across $70$ contracts, our full Level-2 orderbook and Deribit smile comparison represents a single cross-sectional snapshot (\texttt{2026-12-18}); multi-week live book archiving is needed to test whether the H1 favourite-longshot bias varies across volatility regimes.
+\item \textbf{Orderbook vs. on-chain \texttt{OrderFilled} trade direction:} As documented in recent Polygon microstructure studies, inferring taker trade direction from public WebSocket book diffs alone yields noisy estimates relative to joining with on-chain \texttt{OrderFilled} logs; accordingly, our H2 and H4 tests restrict attention to observable midpoint histories and resting Level-2 book depth rather than signed order-flow regressions.
+\item \textbf{Resolution and basis risk:} Comparing Polymarket FOMC contracts to CME \texttt{ZQ} futures assumes aligned meeting expectations without accounting for reserve-market technical adjustments in the effective federal funds rate or UMA optimistic-oracle dispute tail risk.
+\end{enumerate}
+
+\subsection*{5.2 Conclusion}
+
+Polymarket's CLOB prediction markets are remarkably well calibrated to institutional derivatives benchmarks: crypto digital prices incorporate Deribit's volatility skew ($0.575\%$ MAE, halving flat-vol pricing error) and mean-revert toward Deribit spot-implied probabilities with a $2.35$-hour median half-life, while January 2027 FOMC probabilities track CME 30-day Fed Funds futures with $r = 0.9403$. Yet two structural imperfections remain: a statistically significant favourite-longshot bias ($+0.49\%$ tail overpricing, $-0.52\%$ favorite underpricing, $p < 0.0001$) and thin crypto top-of-book liquidity ($\$96$ median) that prevents institutional arbitrageurs from eliminating sub-cent tail distortions.
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} Breeden, D. T., \& Litzenberger, R. H. (1978). Prices of State-Contingent Claims Implicit in Option Prices. \emph{Journal of Business}, 51(4), 621--651.
+
+\bibitem{ref2} Gürkaynak, R. S., Sack, B., \& Swanson, E. (2007). Market-Based Measures of Monetary Policy Expectations. \emph{Journal of Business \& Economic Statistics}, 25(2), 201--212.
+
+\bibitem{ref3} Lam, T. L. (2026). Funding-Rate Dispersion and Basis Dynamics Across Centralised and On-Chain Perpetual Futures: Evidence from Solana. \emph{SSRN Working Paper}. \texttt{https://github.com/jlam000/solana-perp-funding-econometrics}
+
+\bibitem{ref4} Snowberg, E., \& Wolfers, J. (2010). Explaining the Favorite-Longshot Bias: Is it Risk-Love or Misperceptions? \emph{Journal of Political Economy}, 118(4), 723--746.
+
+\bibitem{ref5} Wolfers, J., \& Zitzewitz, E. (2004). Prediction Markets. \emph{Journal of Economic Perspectives}, 18(2), 107--126.
+
+\end{thebibliography}
+
+\section*{Appendix: Replication Package}
+
+All data, tests, figures, and scripts are publicly archived at \texttt{https://github.com/jlam000/polymarket-digital-options} and execute deterministically via \texttt{python run\_all.py} and \texttt{pytest}:
+
+\begin{enumerate}
+\item \texttt{scripts/01\_discover\_markets.py} --- Scans active Polymarket crypto/FOMC events, Deribit option counts, and Yahoo \texttt{ZQ}/\texttt{SR3} availability.
+\item \texttt{scripts/02\_fetch\_all\_data.py} \& \texttt{scripts/02b\_fetch\_poly\_history.py} --- Collects 70 CLOB orderbooks, 102,882 historical price points (\texttt{data-api.polymarket.com/v2/prices-history}), Deribit BTC/ETH option chains and 1h klines, and CME \texttt{ZQ} daily closes.
+\item \texttt{scripts/03\_econometrics.py} --- Computes variance-time interpolation, Breeden-Litzenberger skew-adjusted digitals, H1--H4 tests, and HC3/HAC standard errors.
+\item \texttt{scripts/04\_diagnostics.py} \& \texttt{scripts/04b\_settlement\_audit.py} --- Compares BL skew vs. naive $\mathcal{N}(d_2)$, audits strike monotonicity, computes FOMC vs. \texttt{ZQ} regressions and CLOB depth percentiles, and scores realized December 19 settlements (Brier / Log-Loss).
+\item \texttt{scripts/05\_make\_figures.py} --- Generates \texttt{figures/fig1\_h1\_digital\_flb.png} through \texttt{figures/fig4\_h4\_clob\_microstructure.png}.
+\item \texttt{scripts/06\_export\_paper.py} --- Exports \texttt{paper/PAPER.docx} and \texttt{paper/PAPER.pdf}.
+\item \texttt{scripts/07\_archive\_daily.py} --- Daily automated archive collector (run via \texttt{.github/workflows/daily\_archive.yml}) accumulating multi-week Polymarket CLOB books, realized settlements, Deribit options, and \texttt{ZQ} closes in \texttt{data/archive/}.
+\item \texttt{tests/test\_digital\_replication.py} --- Automated \texttt{pytest} suite verifying expiry interpolation, coin-to-USD Deribit conversion, FOMC \texttt{NegRisk}, and settlement scoring invariants.
+\end{enumerate}
+
+\end{document}
