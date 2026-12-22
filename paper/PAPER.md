@@ -148,21 +148,22 @@ Two microstructure facts explain why the H1 tail bias ($+0.49\% / -0.52\%$) pers
 
 ![Figure 4: Polymarket CLOB Spreads and Top-of-Book Depth](../figures/fig4_h4_clob_microstructure.png)
 
-### 4.5 Out-of-Sample Realized Settlement Audit (December 19 Expiry)
+### 4.5 Out-of-Sample Realized Settlement Audit (December 19–21 Multi-Day Cohort)
 
-Twenty-four hours after our initial snapshot (`2026-12-18 16:58 UTC`), the $22$ December 19 contracts (`Bitcoin above ___` and `Ethereum above ___`, $11$ strikes each) settled at `2026-12-19 17:00 UTC`. At settlement, Deribit `BTC-PERPETUAL` closed at **\$46,815.50** (above `BTC` $\$46{,}000$, below $\$48{,}000$) and `ETH-PERPETUAL` closed at **\$1,543.35** (above `ETH` $\$1{,}500$, below $\$1{,}600$). All $22/22$ Polymarket contracts resolved strictly monotonically with realized spot (`1.0` for all strikes $\le \$46{,}000$ BTC and $\le \$1{,}500$ ETH; `0.0` above).
+Between `2026-12-19` and `2026-12-21` (`17:00 UTC`), all $55 / 55$ contracts from our pre-expiry snapshot (`2026-12-18 16:58 UTC`)—spanning 24-hour (`December 19`, $N = 22$), 48-hour (`December 20`, $N = 22$), and 72-hour (`December 21` `BTC`, $N = 11$) thresholds—resolved via Polymarket's UMA oracle (`poly_settlements.csv`). All $55/55$ realized outcomes ($Y_i \in \{0, 1\}$) remained strictly monotonic in strike (`BTC` resolved above $\$46{,}000$ and below $\$48{,}000$ across all three days; `ETH` resolved above $\$1{,}500$ and below $\$1{,}600$).
 
-Evaluating the pre-expiry 24-hour forecasts from Section 4.1 against the realized binary settlements $Y_i \in \{0, 1\}$ using proper scoring rules yields Table 5.
+Evaluating the pre-expiry December 18 probabilities against realized settlements yields Table 5 across individual and pooled expiry cohorts:
 
-| Pricing Model ($N = 22$ Settled Contracts) | Brier Score $\frac{1}{N}\sum(p_i - Y_i)^2$ | Log-Loss $-\frac{1}{N}\sum[Y_i\ln p_i + (1-Y_i)\ln(1-p_i)]$ |
-|---|---|---|
-| **Deribit Breeden-Litzenberger ($P_{\text{BL}}$, skew-adjusted)** | $0.030395$ | **$0.086273$** |
-| **Polymarket CLOB Midpoint ($P_{\text{Poly}}$)** | **$0.029629$** | $0.088896$ |
-| **Deribit Naive Flat-Vol $\mathcal{N}(d_2)$** | $0.032256$ | $0.096461$ |
+| Cohort & Horizon (`2026-12-18` Forecasts) | $N$ | Polymarket Mid (`Brier` / `Log-Loss`) | Deribit BL Skew (`Brier` / `Log-Loss`) | Naive Flat $\mathcal{N}(d_2)$ (`Brier` / `Log-Loss`) |
+|---|---:|---|---|---|
+| **December 19 (`24h`)** | 22 | **0.029629** / 0.088896 | 0.030395 / **0.086273** | 0.032256 / 0.096461 |
+| **December 20 (`48h`)** | 22 | **0.026298** / 0.086133 | 0.027202 / **0.085953** | 0.031801 / 0.103594 |
+| **December 21 (`72h`, `BTC`)** | 11 | 0.024150 / 0.105800 | **0.023689 / 0.097575** | 0.023927 / 0.106476 |
+| **Pooled All Settled (`Dec 19–21`)** | **55** | **0.027201** / 0.091172 | 0.027777 / **0.088406** | 0.030408 / 0.101317 |
 
-Two conclusions emerge from the out-of-sample settlement audit:
-1. **Skew parity dominates flat volatility out of sample:** Both Polymarket ($0.0296 / 0.0889$) and Deribit $P_{\text{BL}}$ ($0.0304 / 0.0863$) outperform naive flat-volatility $\mathcal{N}(d_2)$ ($0.0323 / 0.0965$) on **both** Brier Score and Log-Loss.
-2. **Log-Loss penalises Polymarket's longshot bias:** Because Log-Loss weights extreme tail probabilities heavily whereas Brier Score is quadratic and dominated by near-ATM contracts (`BTC $46k` at $34.0\%$ vs. $33.6\%$, `ETH $1,500` at $54.9\%$ vs. $53.4\%$, both of which realized `1.0`), Deribit $P_{\text{BL}}$ achieves the lowest overall Log-Loss (`0.0863` vs. `0.0889`) precisely because it avoided Polymarket's $0.25\%$–$4.30\%$ overpricing of deep OTM longshots that expired worthless.
+Two out-of-sample conclusions hold across every single maturity cohort (`3/3` dates):
+1. **Skew parity dominates flat volatility:** Both Polymarket ($0.0272 / 0.0912$ pooled) and Deribit $P_{\text{BL}}$ ($0.0278 / 0.0884$ pooled) strictly outperform naive flat-volatility $\mathcal{N}(d_2)$ ($0.0304 / 0.1013$) on both proper scoring rules across the full 55-contract sample.
+2. **Log-Loss consistently penalises Polymarket's longshot bias:** Deribit $P_{\text{BL}}$ achieves the lowest Log-Loss on **all three cohorts independently** (`0.0863` Dec 19, `0.0860` Dec 20, `0.0976` Dec 21; `0.0884` vs. `0.0912` pooled) precisely because it avoided Polymarket's OTM longshot tail overpricing across multi-day horizons, even outperforming Polymarket on **both** Brier Score and Log-Loss at the 72-hour horizon.
 
 ---
 

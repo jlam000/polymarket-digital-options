@@ -47,3 +47,15 @@ def test_dec19_realized_settlement_audit():
     ll_bl = -np.mean(y * np.log(p_bl) + (1.0 - y) * np.log(1.0 - p_bl))
     ll_nd2 = -np.mean(y * np.log(p_nd2) + (1.0 - y) * np.log(1.0 - p_nd2))
     assert ll_bl < ll_nd2
+
+
+def test_multiday_settlement_audit_all_55():
+    df = pd.read_csv(PROC / "multiday_settlement_audit.csv")
+    assert len(df) == 55
+    assert df["realized_y"].notna().all()
+    scores = pd.read_csv(PROC / "multiday_settlement_scores.csv")
+    pooled = scores[scores["cohort"].str.contains("All Pooled")]
+    bl_ll = float(pooled[pooled["model"].str.contains("BL")]["logloss"].iloc[0])
+    poly_ll = float(pooled[pooled["model"].str.contains("Polymarket")]["logloss"].iloc[0])
+    nd2_ll = float(pooled[pooled["model"].str.contains("Naive")]["logloss"].iloc[0])
+    assert bl_ll < poly_ll < nd2_ll

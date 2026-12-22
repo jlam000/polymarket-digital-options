@@ -1,0 +1,16 @@
+cohort,n_contracts,model,brier,logloss
+"Dec 19 (24h, N=22)",22,Polymarket Mid,0.029629,0.088896
+"Dec 19 (24h, N=22)",22,Deribit BL (skew),0.030395,0.086273
+"Dec 19 (24h, N=22)",22,Deribit Naive N(d2),0.032256,0.096461
+December 19 (N=22),22,Polymarket Mid,0.029629,0.088896
+December 19 (N=22),22,Deribit BL (skew),0.030395,0.086273
+December 19 (N=22),22,Deribit Naive N(d2),0.032256,0.096461
+December 20 (N=22),22,Polymarket Mid,0.026298,0.086133
+December 20 (N=22),22,Deribit BL (skew),0.027202,0.085953
+December 20 (N=22),22,Deribit Naive N(d2),0.031801,0.103594
+December 21 (N=11),11,Polymarket Mid,0.02415,0.1058
+December 21 (N=11),11,Deribit BL (skew),0.023689,0.097575
+December 21 (N=11),11,Deribit Naive N(d2),0.023927,0.106476
+All Pooled Dec 19-21 (N=55),55,Polymarket Mid,0.027201,0.091172
+All Pooled Dec 19-21 (N=55),55,Deribit BL (skew),0.027777,0.088406
+All Pooled Dec 19-21 (N=55),55,Deribit Naive N(d2),0.030408,0.101317
