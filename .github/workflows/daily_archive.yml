@@ -2,8 +2,13 @@ name: Daily Digital Options Archive
 
 on:
   schedule:
-    - cron: "30 1 * * *" # 01:30 UTC daily (09:30 HKT)
+    - cron: "37 1 * * *" # Primary 01:37 UTC daily (09:37 HKT)
+    - cron: "19 3 * * *" # Backup 03:19 UTC daily
   workflow_dispatch:
+
+concurrency:
+  group: polymarket-daily-archive
+  cancel-in-progress: false
 
 permissions:
   contents: write
