@@ -59,3 +59,38 @@ def test_multiday_settlement_audit_all_55():
     poly_ll = float(pooled[pooled["model"].str.contains("Polymarket")]["logloss"].iloc[0])
     nd2_ll = float(pooled[pooled["model"].str.contains("Naive")]["logloss"].iloc[0])
     assert bl_ll < poly_ll < nd2_ll
+
+
+def test_pooled_archive_flb_and_corr():
+    df = pd.read_csv(PROC / "table_pooled_flb.csv")
+    row = df[df["sample"].str.contains("All Archive")].iloc[0]
+    assert int(row["n_obs"]) >= 385
+    assert float(row["mae_bl_pct"]) < float(row["mae_nd2_pct"])
+    assert float(row["bl_vs_cs_corr"]) > 0.99
+    assert float(row["flb_beta_fe"]) > 0.01 and float(row["flb_t_cluster"]) > 8.0
+
+
+def test_settled_88_murphy_dm_and_fomc():
+    m = pd.read_csv(PROC / "table_murphy_dm.csv")
+    all88 = m[m["cohort"].str.contains("All 88")]
+    bl_ll = float(all88[all88["model"].str.contains("BL")]["logloss"].iloc[0])
+    poly_ll = float(all88[all88["model"].str.contains("Polymarket")]["logloss"].iloc[0])
+    assert bl_ll < poly_ll
+
+    dm = pd.read_csv(PROC / "table_dm_pairwise.csv")
+    dm_ll = dm[(dm["cohort"] == "All_88") & (dm["loss"] == "Log-Loss") & (dm["comparison"] == "BL minus Polymarket")].iloc[0]
+    assert float(dm_ll["dm_t_stat"]) < -2.0 and float(dm_ll["dm_p_val"]) < 0.05
+
+    fomc = pd.read_csv(PROC / "table_fomc_curve_granger.csv")
+    assert len(fomc) == 4
+    assert float(fomc.iloc[0]["corr_r"]) > 0.90
+    assert float(fomc.iloc[2]["corr_r"]) > 0.80
+
+
+def test_clob_l2_capacity_monotone():
+    cap = pd.read_csv(PROC / "table_clob_capacity.csv")
+    cr = cap[cap["kind"] == "crypto"].sort_values("order_usd")
+    assert list(cr["order_usd"]) == [50, 250, 1000, 5000]
+    assert cr["mean_slippage_c"].is_monotonic_increasing
+    assert cr["pct_fillable"].is_monotonic_decreasing
+

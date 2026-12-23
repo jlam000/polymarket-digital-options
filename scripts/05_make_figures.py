@@ -162,4 +162,69 @@ ax2.legend(frameon=False, loc="lower right")
 plt.tight_layout()
 plt.savefig(os.path.join(FIG_DIR, "fig4_h4_clob_microstructure.png"), bbox_inches="tight")
 plt.close()
-print("Saved 4 figures to", FIG_DIR)
+
+# ==============================================================================
+# Figure 5: TTE Convergence & Full L2 CLOB Execution Capacity Frontier
+# ==============================================================================
+tte_tbl_path = os.path.join(PROC_DIR, "table_tte_convergence.csv")
+cap_tbl_path = os.path.join(PROC_DIR, "table_clob_capacity.csv")
+if os.path.exists(tte_tbl_path) and os.path.exists(cap_tbl_path):
+    tte_df = pd.read_csv(tte_tbl_path)
+    cap_df = pd.read_csv(cap_tbl_path)
+    spot_tte = tte_df[tte_df["source"] == "1h Spot-Implied Panel"].copy()
+    bl_tte = tte_df[tte_df["source"] == "Pooled BL Archive"].copy()
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.0))
+
+    # Panel A: TTE convergence across hourly spot-implied + pooled BL MAE
+    x_spot = np.arange(len(spot_tte))
+    ax1.plot(x_spot, spot_tte["mae_pct"], marker="o", ms=5.5, lw=1.6, color="#1f77b4", label="1h Spot-Implied MAE (N=6,843)")
+    ax1.plot(x_spot, spot_tte["rmse_pct"], marker="s", ms=4.8, lw=1.2, ls="--", color="#ff7f0e", label="1h Spot-Implied RMSE")
+    for xi, yi in zip(x_spot, spot_tte["mae_pct"]):
+        ax1.annotate(f"{yi:.2f}%", (xi, yi), textcoords="offset points", xytext=(0, -13), ha="center", fontsize=8, color="#1f77b4")
+    ax1.set_xticks(x_spot)
+    ax1.set_xticklabels(spot_tte["tte_bucket"].tolist())
+    ax1.set_ylim(0, 7.5)
+    ax1.set_title("Panel A: Digital Pricing Convergence vs. Time-to-Expiry")
+    ax1.set_xlabel("Time-to-Expiry Horizon")
+    ax1.set_ylabel("Pricing Discrepancy (% pts)")
+    ax1.legend(frameon=False, loc="upper left")
+
+    # Inset in clean bottom-right white space for Pooled Skew BL MAE across TTE
+    bl_note = "Pooled Skew BL MAE (N=385):\n" + "\n".join(
+        f"  {r['tte_bucket']}: {r['mae_pct']:.2f}% (beta={r['flb_beta_bl']:.3f})"
+        for _, r in bl_tte.iterrows()
+    )
+    ax1.text(0.46, 0.06, bl_note, transform=ax1.transAxes, fontsize=7.6,
+             bbox=dict(boxstyle="round,pad=0.3", facecolor="#f8f9fa", edgecolor="#cccccc"))
+
+    # Panel B: Multi-size L2 sweep slippage (Crypto vs Fed FOMC)
+    sizes = [50, 250, 1000, 5000]
+    cr_c = cap_df[cap_df["kind"] == "crypto"].set_index("order_usd").loc[sizes]
+    fd_c = cap_df[cap_df["kind"] == "fed"].set_index("order_usd").loc[sizes]
+    x_sz = np.arange(len(sizes))
+    w = 0.36
+    b1 = ax2.bar(x_sz - w / 2, cr_c["mean_slippage_c"], width=w, color="#1f77b4", alpha=0.88, label="Crypto Digitals (N=93 books)")
+    b2 = ax2.bar(x_sz + w / 2, fd_c["mean_slippage_c"], width=w, color="#d62728", alpha=0.85, label="Fed FOMC Digitals (N=15 books)")
+    for rect, pct in zip(b1, cr_c["pct_fillable"]):
+        h = rect.get_height()
+        ax2.annotate(f"{h:.2f}c\n({pct:.0f}%)", (rect.get_x() + rect.get_width() / 2 - 0.03, h),
+                     textcoords="offset points", xytext=(0, 3), ha="center", fontsize=7.4, color="#1f77b4")
+    for rect, pct in zip(b2, fd_c["pct_fillable"]):
+        h = rect.get_height()
+        ax2.annotate(f"{h:.2f}c\n({pct:.0f}%)", (rect.get_x() + rect.get_width() / 2 + 0.03, h),
+                     textcoords="offset points", xytext=(0, 3), ha="center", fontsize=7.4, color="#d62728")
+    ax2.set_xticks(x_sz)
+    ax2.set_xticklabels([f"${s:,}" for s in sizes])
+    ax2.set_ylim(0, 6.2)
+    ax2.set_title("Panel B: L2 Execution Slippage & Fillable Share (% of Books)")
+    ax2.set_xlabel("Market Order Notional (USD)")
+    ax2.set_ylabel("Mean Round-Trip L2 Sweep Cost (cents)")
+    ax2.legend(frameon=False, loc="upper left")
+
+    plt.tight_layout()
+    plt.savefig(os.path.join(FIG_DIR, "fig5_deepened_murphy_fomc_capacity.png"), bbox_inches="tight")
+    plt.close()
+    print("Saved 5 figures to", FIG_DIR)
+else:
+    print("Saved 4 figures to", FIG_DIR)
