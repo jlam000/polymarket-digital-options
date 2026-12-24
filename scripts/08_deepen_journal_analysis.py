@@ -224,9 +224,11 @@ def build_pooled_archive_panel() -> pd.DataFrame:
     panel.to_csv(PROC_DIR / "pooled_archive_digital_panel.csv", index=False)
 
     # Pooled summary & event-clustered regressions
+    d_min = str(panel["snapshot_date"].min())[5:]
+    d_max = str(panel["snapshot_date"].max())[5:]
     flb_rows = []
     for sample_name, sub in [
-        ("All Archive Contracts (Dec 18-23)", panel),
+        (f"All Archive Contracts ({d_min} to {d_max})", panel),
         ("Two-Sided CLOB Books Only", panel[panel["two_sided"]].copy()),
     ]:
         fe = pd.get_dummies(sub["snapshot_date"], drop_first=True, dtype=float)
@@ -388,12 +390,19 @@ def build_settled_88_and_tte(panel: pd.DataFrame) -> None:
 
     audit.to_csv(PROC_DIR / "settled_88_audit.csv", index=False)
 
+    n_tot = len(audit)
+    n_ev = audit["event_title"].nunique()
+    n_btc = int((audit["asset"] == "BTC").sum())
+    n_eth = int((audit["asset"] == "ETH").sum())
+    s_min = str(pd.to_datetime(audit["end_date"], utc=True).min())[:10][5:]
+    s_max = str(pd.to_datetime(audit["end_date"], utc=True).max())[:10][5:]
+
     murphy_rows = []
     for cohort_name, sub in [
-        ("All 88 Settled (Dec 19-22, 8 Events)", audit),
-        ("BTC 44 Settled (Dec 19-22)", audit[audit["asset"] == "BTC"]),
-        ("ETH 44 Settled (Dec 19-22)", audit[audit["asset"] == "ETH"]),
-        ("Two-Sided Only (Dec 19-22)", audit[audit["two_sided"]]),
+        (f"All {n_tot} Settled ({s_min} to {s_max}, {n_ev} Events)", audit),
+        (f"BTC {n_btc} Settled ({s_min} to {s_max})", audit[audit["asset"] == "BTC"]),
+        (f"ETH {n_eth} Settled ({s_min} to {s_max})", audit[audit["asset"] == "ETH"]),
+        (f"Two-Sided Only ({s_min} to {s_max})", audit[audit["two_sided"]]),
     ]:
         y = sub["y"].to_numpy(dtype=float)
         for col, mname in [("deribit_bl", "Deribit Skew BL"), ("poly_price", "Polymarket CLOB"), ("deribit_nd2", "Deribit Flat N(d2)")]:
@@ -409,9 +418,9 @@ def build_settled_88_and_tte(panel: pd.DataFrame) -> None:
                 **m,
             })
 
-    # Diebold-Mariano pairwise tests on All 88 and Two-Sided
+    # Diebold-Mariano pairwise tests on All Settled and Two-Sided
     dm_rows = []
-    for cname, sub in [("All_88", audit), ("Two_Sided", audit[audit["two_sided"]])]:
+    for cname, sub in [("All_Settled", audit), ("Two_Sided", audit[audit["two_sided"]])]:
         for loss_type, c1, c2, lbl in [
             ("Log-Loss", "ll_bl", "ll_poly", "BL minus Polymarket"),
             ("Log-Loss", "ll_bl", "ll_nd2", "BL minus Flat N(d2)"),

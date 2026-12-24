@@ -64,27 +64,42 @@ def test_multiday_settlement_audit_all_55():
 def test_pooled_archive_flb_and_corr():
     df = pd.read_csv(PROC / "table_pooled_flb.csv")
     row = df[df["sample"].str.contains("All Archive")].iloc[0]
-    assert int(row["n_obs"]) >= 385
+    assert int(row["n_obs"]) >= 450
     assert float(row["mae_bl_pct"]) < float(row["mae_nd2_pct"])
     assert float(row["bl_vs_cs_corr"]) > 0.99
-    assert float(row["flb_beta_fe"]) > 0.01 and float(row["flb_t_cluster"]) > 8.0
+    assert float(row["flb_beta_fe"]) > 0.01 and float(row["flb_t_cluster"]) > 10.0
 
 
-def test_settled_88_murphy_dm_and_fomc():
+def test_settled_murphy_dm_and_fomc():
     m = pd.read_csv(PROC / "table_murphy_dm.csv")
-    all88 = m[m["cohort"].str.contains("All 88")]
-    bl_ll = float(all88[all88["model"].str.contains("BL")]["logloss"].iloc[0])
-    poly_ll = float(all88[all88["model"].str.contains("Polymarket")]["logloss"].iloc[0])
+    all_s = m[m["cohort"].str.contains("All ") & m["cohort"].str.contains("Settled")]
+    assert int(all_s["n_obs"].iloc[0]) >= 132
+    bl_ll = float(all_s[all_s["model"].str.contains("BL")]["logloss"].iloc[0])
+    poly_ll = float(all_s[all_s["model"].str.contains("Polymarket")]["logloss"].iloc[0])
     assert bl_ll < poly_ll
 
     dm = pd.read_csv(PROC / "table_dm_pairwise.csv")
-    dm_ll = dm[(dm["cohort"] == "All_88") & (dm["loss"] == "Log-Loss") & (dm["comparison"] == "BL minus Polymarket")].iloc[0]
-    assert float(dm_ll["dm_t_stat"]) < -2.0 and float(dm_ll["dm_p_val"]) < 0.05
+    dm_ll = dm[(dm["cohort"] == "All_Settled") & (dm["loss"] == "Log-Loss") & (dm["comparison"] == "BL minus Polymarket")].iloc[0]
+    assert float(dm_ll["dm_t_stat"]) < -2.5 and float(dm_ll["dm_p_val"]) < 0.01
 
     fomc = pd.read_csv(PROC / "table_fomc_curve_granger.csv")
     assert len(fomc) == 4
     assert float(fomc.iloc[0]["corr_r"]) > 0.90
     assert float(fomc.iloc[2]["corr_r"]) > 0.80
+
+
+def test_mincer_zarnowitz_and_settlement_arb():
+    mz = pd.read_csv(PROC / "table_mincer_zarnowitz_calibration.csv")
+    sub = mz[mz["cohort"].str.startswith("All Settled")]
+    bl_p = float(sub[sub["model"] == "Deribit Skew BL"]["wald_p_h0"].iloc[0])
+    poly_p = float(sub[sub["model"] == "Polymarket CLOB"]["wald_p_h0"].iloc[0])
+    assert bl_p > 0.10, f"Deribit Skew BL should pass MZ calibration, got p={bl_p}"
+    assert poly_p < 0.05, f"Polymarket CLOB should reject MZ calibration due to FLB, got p={poly_p}"
+
+    arb = pd.read_csv(PROC / "table_settlement_arb_pnl.csv")
+    ex1 = arb[(arb["execution_mode"].str.startswith("Executable")) & (arb["edge_threshold_c"] == 1.0)].iloc[0]
+    assert int(ex1["n_trades"]) >= 20
+    assert float(ex1["mean_realized_pnl_c"]) > 0.0
 
 
 def test_clob_l2_capacity_monotone():

@@ -19,7 +19,7 @@
 \maketitle
 
 \begin{abstract}
-We evaluate whether decentralized Central Limit Order Book (CLOB) prediction markets price state-contingent claims consistently with institutional derivatives markets. Combining a baseline snapshot of $N = 55$ live crypto digital contracts (\texttt{Bitcoin} and \texttt{Ethereum}) and $N = 15$ Federal Open Market Committee (FOMC) contracts with a 5-day pooled archive panel of \textbf{$N = 385$ crypto contract-days} (\texttt{18} events, \texttt{2026-12-18} to \texttt{2026-12-23}), \textbf{$102{,}882$ high-frequency price observations}, \textbf{$88$ realized UMA settlements} across eight expiry events (\texttt{Dec 19--22}), and \textbf{$108$ live Level-2 CLOB orderbook sweeps} (\$50 to \$5,000), we test four pre-registered hypotheses against variance-interpolated Deribit option surfaces and CME 30-Day Fed Funds (\texttt{ZQ}) futures. First (\textbf{H1}), exact 9-hour maturity alignment and Breeden-Litzenberger volatility-skew adjustment cut Polymarket digital replication error cleanly relative to flat-volatility $\mathcal{N}(d_2)$ ($0.575\%$ vs. $1.262\%$ baseline MAE; \textbf{$0.879\%$ vs. $1.272\%$ pooled} across $385$ contract-days, and $1.134\%$ vs. $2.926\%$ inside the $0.15\text{-}0.85$ probability body), correlating \textbf{$0.9969$} with static Deribit call spreads. Yet Polymarket exhibits a persistent \textbf{favourite-longshot bias (FLB)}: regressing $(P_{\text{Poly}} - P_{\text{BL}})$ on $(0.5 - P_{\text{BL}})$ with day fixed effects and event-clustered standard errors yields $\beta = +0.0169$ (\textbf{$t = 10.69$}, $p = 1.15 \times 10^{-26}$, $R^2 = 0.2614$), driven by $+0.99\%$ overpricing of deep longshots ($P_{\text{BL}} < 0.15$) and $-0.59\%$ underpricing of favorites ($P_{\text{BL}} > 0.85$). Second (\textbf{H2}), across $15$ near-ATM contracts ($95$--$143$ hours), Deribit 1-hour spot-implied moves Granger-cause Polymarket updates in $10/15$ contracts ($p < 0.05$), error-correcting in all $15/15$ contracts (median half-life \textbf{$2.35$ hours}), while hourly pricing MAE decays monotonically by \textbf{$57.1\%$} ($4.19\%$ at $>120\text{h}$ to $1.80\%$ at $24\text{-}48\text{h}$). Third (\textbf{H3}), \texttt{NegRisk} FOMC outcome sums remain arbitrage-free (\texttt{0.9980--1.0015}), and Polymarket tracks the multi-horizon 2027 CME \texttt{ZQ} forward curve across January ($r = 0.9255$), cumulative Jan+Mar ($r = 0.8175$), March ($r = 0.6323$), and April ($r = 0.5884$) via contemporaneous daily repricing. Fourth (\textbf{H4}), across $108$ live L2 orderbooks ($93$ crypto, $15$ Fed; $22.7\times$ deeper 5-cent depth in FOMC at \$266,625 vs. \$11,726), mean crypto round-trip slippage climbs from $0.90\text{¢}$ at \$50 to $3.04\text{¢}$ (\texttt{49.5\%} fillable) at \$5,000, shrinking \texttt{Dec 23} net BL arbitrage (\texttt{> 2c} edge) from $11/93$ gross to \textbf{$1/93$ at \$5,000}. Finally, across all $88$ settled contracts (\texttt{Dec 19--22}), Murphy (1973) decomposition and Diebold--Mariano (1995) scoring tests establish that Deribit Breeden-Litzenberger significantly outperforms Polymarket on tail-sensitive Log-Loss (\texttt{0.0556} vs. \texttt{0.0624}, \textbf{$\text{DM } t = -2.074$, $p = 0.0411$}).
+We evaluate whether decentralized Central Limit Order Book (CLOB) prediction markets price state-contingent claims consistently with institutional derivatives markets. Combining a baseline snapshot of $N = 55$ live crypto digital contracts (\texttt{Bitcoin} and \texttt{Ethereum}) and $N = 15$ Federal Open Market Committee (FOMC) contracts with a 6-day pooled archive panel of \textbf{$N = 462$ crypto contract-days} (\texttt{19} events, \texttt{2026-12-18} to \texttt{2026-12-24}), \textbf{$102{,}882$ high-frequency price observations}, \textbf{$132$ realized UMA settlements} across twelve daily expiry events (\texttt{Dec 19--24}), and \textbf{$108$ live Level-2 CLOB orderbook sweeps} (\$50 to \$5,000), we test four pre-registered hypotheses against variance-interpolated Deribit option surfaces and CME 30-Day Fed Funds (\texttt{ZQ}) futures. First (\textbf{H1}), exact 9-hour maturity alignment and Breeden-Litzenberger volatility-skew adjustment cut Polymarket digital replication error cleanly relative to flat-volatility $\mathcal{N}(d_2)$ ($0.575\%$ vs. $1.262\%$ baseline MAE; \textbf{$0.877\%$ vs. $1.168\%$ pooled} across $462$ contract-days, and $1.099\%$ vs. $2.675\%$ inside the $0.15\text{-}0.85$ probability body), correlating \textbf{$0.9965$} with static Deribit call spreads. Yet Polymarket exhibits a persistent \textbf{favourite-longshot bias (FLB)}: regressing $(P_{\text{Poly}} - P_{\text{BL}})$ on $(0.5 - P_{\text{BL}})$ with day fixed effects and event-clustered standard errors yields $\beta = +0.0171$ (\textbf{$t = 12.61$}, $p = 1.87 \times 10^{-36}$, $R^2 = 0.2810$), driven by $+1.00\%$ overpricing of deep longshots ($P_{\text{BL}} < 0.15$) and $-0.63\%$ underpricing of favorites ($P_{\text{BL}} > 0.85$). Second (\textbf{H2}), across $15$ near-ATM contracts ($95$--$143$ hours), Deribit 1-hour spot-implied moves Granger-cause Polymarket updates in $10/15$ contracts ($p < 0.05$), error-correcting in all $15/15$ contracts (median half-life \textbf{$2.35$ hours}), while hourly pricing MAE decays monotonically by \textbf{$57.1\%$} ($4.19\%$ at $>120\text{h}$ to $1.80\%$ at $24\text{-}48\text{h}$). Third (\textbf{H3}), \texttt{NegRisk} FOMC outcome sums remain arbitrage-free (\texttt{0.9980--1.0015}), and Polymarket tracks the multi-horizon 2027 CME \texttt{ZQ} forward curve across January ($r = 0.9255$), cumulative Jan+Mar ($r = 0.8175$), March ($r = 0.6323$), and April ($r = 0.5884$). Fourth (\textbf{H4}), across $108$ live L2 orderbooks ($93$ crypto, $15$ Fed; $22.7\times$ deeper 5-cent depth in FOMC at \$266,625 vs. \$11,726), mean crypto round-trip slippage climbs from $0.90\text{¢}$ at \$50 to $3.04\text{¢}$ (\texttt{49.5\%} fillable) at \$5,000, shrinking net BL arbitrage (\texttt{> 2c} edge) to \textbf{$1/93$ at \$5,000}. Finally, across all \textbf{$132$ settled contracts (\texttt{Dec 19--24})}, Diebold--Mariano (1995) scoring tests establish that Deribit Breeden-Litzenberger significantly beats Polymarket on tail-sensitive Log-Loss (\texttt{0.0568} vs. \texttt{0.0636}, \textbf{$\text{DM } t = -2.840$, $p = 0.0052$}), and \textbf{Mincer--Zarnowitz calibration tests} confirm that \emph{only} Deribit Skew BL passes joint perfect calibration ($H_0: \alpha=0,\beta=1$; Wald $p = 0.3997$), whereas Polymarket CLOB ($\beta = 1.0276, t = +2.61$, Wald $p = 0.0166$) and flat-vol $\mathcal{N}(d_2)$ (Wald $p = 0.0400$) both reject. Crossing live bid/ask quotes whenever BL edge exceeds $1.0\text{¢}$--$2.0\text{¢}$ realizes $+3.41\text{¢}$ to $+5.17\text{¢}$ mean settlement P\&L ($91.7\%$--$93.3\%$ hit rate), yet high binary tail variance and shallow L2 depth sustain the retail FLB in equilibrium.
 \end{abstract}
 
 \noindent\textbf{JEL Classification:} G12, G13, G14 \quad \textbf{arXiv Suggested Archive:} \texttt{q-fin.PR, q-fin.GN} \\
@@ -271,9 +271,9 @@ Two structural frictions sustain the H1 tail bias in equilibrium: (i) mean resti
 \caption{Figure 4: Polymarket CLOB Spreads and Top-of-Book Depth}
 \end{figure}
 
-\subsection{Out-of-Sample Settlement Audit (All 88 Contracts), Murphy Decomposition, Diebold--Mariano Tests, and TTE Convergence}
+\subsection{Out-of-Sample Settlement Audit (All 132 Contracts), Murphy Decomposition, Diebold--Mariano Tests, and Mincer--Zarnowitz Calibration}
 
-Evaluating all \textbf{$N = 88$ settled crypto contracts} across \textbf{eight daily expiry events (\texttt{December 19--22}, \texttt{44} BTC + \texttt{44} ETH)} using the latest strictly causal pre-expiry snapshot (\texttt{T\_event < T\_expiry}), Table 5 reports exact Brier Scores, Murphy (1973) \texttt{Reliability / Resolution / Uncertainty} components, Log-Loss, Brier Skill Scores (BSS), and pairwise Diebold--Mariano (1995) scoring tests.
+Expanding our archive through \texttt{December 24, 2026} yields \textbf{$N = 132$ settled crypto contracts} across \textbf{twelve daily expiry events (\texttt{Dec 19--24}, \texttt{66} BTC + \texttt{66} ETH)} and \textbf{$N = 462$ pooled contract-days} (\texttt{19} events, FLB $\beta = +0.0171$, event-clustered $t = 12.61$, $p = 1.87 \times 10^{-36}$). Using the latest strictly causal pre-expiry snapshot (\texttt{T\_event < T\_expiry}), Table 5 reports exact Brier Scores, Murphy (1973) \texttt{REL / RES / UNC}, Log-Loss, Brier Skill Scores (BSS), and pairwise Diebold--Mariano (1995) tests, while Table 6 reports formal Mincer--Zarnowitz calibration regressions ($Y_i = \alpha + \beta \hat{P}_i + \varepsilon_i$, HC3 SEs) and executable bid/ask settlement arbitrage P\&L.
 
 \begin{table}[htbp]
 \centering
@@ -282,29 +282,60 @@ Evaluating all \textbf{$N = 88$ settled crypto contracts} across \textbf{eight d
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{lccccc}
 \toprule
-Cohort \& Model (\texttt{8} Events, \texttt{Dec 19--22}) & $N$ & Brier & Murphy \texttt{REL} / \texttt{RES} / \texttt{UNC} & Log-Loss & BSS \\
+Cohort \& Model (\texttt{12} Events, \texttt{Dec 19--24}) & $N$ & Brier & Murphy \texttt{REL} / \texttt{RES} / \texttt{UNC} & Log-Loss & BSS \\
 \midrule
-\textbf{All Settled --- Deribit Skew BL} & \textbf{88} & \textbf{0.01787} & \texttt{0.0176 / 0.2500 / 0.2500} & \textbf{0.05557} & \textbf{0.9285} \\
-\textbf{All Settled --- Polymarket CLOB} & 88 & 0.01819 & \texttt{0.0126 / 0.2443 / 0.2500} & 0.06242 & 0.9273 \\
-\textbf{All Settled --- Deribit Flat $\mathcal{N}(d_2)$} & 88 & 0.01863 & \texttt{0.0134 / 0.2443 / 0.2500} & 0.06220 & 0.9255 \\
-\textbf{Two-Sided Only --- Deribit Skew BL} & 59 & \textbf{0.02666} & \texttt{0.0262 / 0.2499 / 0.2499} & \textbf{0.08283} & \textbf{0.8933} \\
-\textbf{Two-Sided Only --- Polymarket CLOB} & 59 & 0.02712 & \texttt{0.0189 / 0.2415 / 0.2499} & 0.09265 & 0.8915 \\
-\textbf{Two-Sided Only --- Deribit Flat $\mathcal{N}(d_2)$} & 59 & 0.02779 & \texttt{0.0200 / 0.2415 / 0.2499} & 0.09271 & 0.8888 \\
+\textbf{All Settled --- Deribit Skew BL} & \textbf{132} & \textbf{0.01747} & \texttt{0.0133 / 0.2434 / 0.2472} & \textbf{0.05677} & \textbf{0.9293} \\
+\textbf{All Settled --- Polymarket CLOB} & 132 & 0.01782 & \texttt{0.0095 / 0.2383 / 0.2472} & 0.06361 & 0.9279 \\
+\textbf{All Settled --- Deribit Flat $\mathcal{N}(d_2)$} & 132 & 0.01831 & \texttt{0.0129 / 0.2415 / 0.2472} & 0.06316 & 0.9259 \\
+\textbf{Two-Sided Only --- Deribit Skew BL} & 90 & \textbf{0.02563} & \texttt{0.0195 / 0.2440 / 0.2495} & \textbf{0.08321} & \textbf{0.8973} \\
+\textbf{Two-Sided Only --- Polymarket CLOB} & 90 & 0.02614 & \texttt{0.0140 / 0.2365 / 0.2495} & 0.09284 & 0.8952 \\
+\textbf{Two-Sided Only --- Deribit Flat $\mathcal{N}(d_2)$} & 90 & 0.02686 & \texttt{0.0190 / 0.2412 / 0.2495} & 0.09259 & 0.8923 \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Two out-of-sample conclusions emerge sharply across the full 88-contract sample:
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Panel A: Mincer--Zarnowitz ($Y_i = \alpha + \beta \hat{P}_i + \varepsilon_i$) & $N$ & $\hat{\alpha}$ (HC3 SE) & $\hat{\beta}$ (HC3 SE) & $t(\beta \neq 1)$ & $R^2$ & Joint Wald $\chi^2$ & Wald $p$-val \\
+\midrule
+\textbf{All Settled --- Deribit Skew BL} & 132 & $+0.0029$ ($0.0136$) & \textbf{1.0109} ($0.0107$) & $+1.01$ & 0.9297 & 1.834 & \textbf{0.3997 (Pass)} \\
+\textbf{All Settled --- Polymarket CLOB} & 132 & $-0.0079$ ($0.0140$) & \textbf{1.0276} ($0.0106$) & \textbf{+2.61} & 0.9288 & 8.202 & \textbf{0.0166 (Reject)} \\
+\textbf{All Settled --- Deribit Flat $\mathcal{N}(d_2)$} & 132 & $-0.0008$ ($0.0144$) & 1.0223 ($0.0109$) & $+2.05$ & 0.9269 & 6.439 & 0.0400 (Reject) \\
+\textbf{Two-Sided --- Deribit Skew BL} & 90 & $+0.0034$ ($0.0186$) & 1.0187 ($0.0163$) & $+1.14$ & 0.8983 & 1.814 & \textbf{0.4038 (Pass)} \\
+\textbf{Two-Sided --- Polymarket CLOB} & 90 & $-0.0118$ ($0.0192$) & \textbf{1.0435} ($0.0160$) & \textbf{+2.71} & 0.8972 & 7.873 & \textbf{0.0195 (Reject)} \\
+\midrule
+Panel B: Executable Bid/Ask Settlement Arb & Edge $\tau$ & Trades ($N$) & Ex-Ante Edge & Realized P\&L & Total P\&L & Cap.\ ROI & Hit Rate \\
+\midrule
+Cross Live Bid/Ask (Buy YES @ Ask / Sell @ Bid) & $>0.5\text{¢}$ & 33 & $2.65\text{¢}$ & $+2.91\text{¢}$ & $+\$0.961$ & $+3.20\%$ & $93.9\%$ \\
+Cross Live Bid/Ask (Buy YES @ Ask / Sell @ Bid) & $>1.0\text{¢}$ & 24 & $3.39\text{¢}$ & $+3.41\text{¢}$ & $+\$0.818$ & $+3.86\%$ & $91.7\%$ \\
+Cross Live Bid/Ask (Buy YES @ Ask / Sell @ Bid) & $>2.0\text{¢}$ & 15 & $4.57\text{¢}$ & \textbf{+5.17\text{¢}} & $+\$0.775$ & \textbf{+5.86\%} & $93.3\%$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Three sharp out-of-sample results emerge across the expanded 132-contract settlement sample:
 
 \begin{enumerate}
-\item \textbf{Deribit Skew BL significantly outperforms Polymarket on tail-sensitive Log-Loss:} Pairwise Diebold--Mariano (1995) tests show \texttt{BL minus Polymarket} Log-Loss $= -0.00685$ (\textbf{$\text{DM } t = -2.074$, $p = 0.0411$} across all $N = 88$; $\text{DM } t = -2.006$, $p = 0.0495$ across $N = 59$ two-sided contracts). By contrast, \texttt{Polymarket minus Flat N(d2)} Log-Loss is statistically indistinguishable ($+0.00022$, $\text{DM } t = +0.101$, $p = 0.9196$). Polymarket extracts higher Resolution (\texttt{0.2443} vs. \texttt{0.2500} for BL) than naive flat volatility overall, yet leaves statistically significant tail-calibration performance on the table relative to Deribit's smile. Note that in the initial \texttt{2026-12-18} \texttt{Dec 19--21} cohort alone ($N = 55$, \texttt{24h--72h} ahead), Polymarket posted slightly lower Brier (\texttt{0.0272} vs. BL \texttt{0.0278}) while BL still dominated Log-Loss (\texttt{0.0884} vs. \texttt{0.0912}).
-\item \textbf{Horizon convergence and persistent terminal FLB:} Across $6{,}843$ hourly spot-implied observations (\texttt{poly\_price\_history.csv}), mean absolute discrepancy decays monotonically by \textbf{$57.1\%$} as maturity approaches (\texttt{4.19\%} at $>120\text{h}$, $n = 2{,}695$ $\to$ \texttt{3.50\%} at $72\text{-}120\text{h}$ $\to$ \texttt{2.61\%} at $48\text{-}72\text{h}$ $\to$ \texttt{1.80\%} at $24\text{-}48\text{h}$, Figure 5 Panel A). However, inside the \textbf{Pooled Skew-BL Archive ($N = 385$)}, the event-clustered FLB slope does not vanish near expiration: $\beta_{\text{FLB}}$ stands at $+0.0187$ ($t = 10.85$) at $>72\text{h}$, $+0.0126$ ($t = 8.21$) at $24\text{-}72\text{h}$, and widens to \textbf{$+0.0218$ ($t = 5.39, p = 7.2 \times 10^{-8}$; MAE $1.20\%$)} in the final $0\text{-}24\text{h}$ window, confirming why \texttt{Deribit BL} retains a durable Log-Loss advantage right into expiry.
+\item \textbf{Deribit Skew BL decisively outperforms Polymarket on tail-sensitive Log-Loss ($p = 0.0052$):} Pairwise Diebold--Mariano (1995) tests show \texttt{BL minus Polymarket} Log-Loss $= -0.00684$ (\textbf{$\text{DM } t = -2.840$, $p = 0.0052$} across all $N = 132$; $\text{DM } t = -2.752$, $p = 0.0072$ across $N = 90$ two-sided contracts) and \texttt{BL minus Flat N(d2)} Log-Loss $= -0.00640$ ($\text{DM } t = -2.459, p = 0.0152$), while \texttt{Polymarket minus Flat N(d2)} remains indistinguishable ($p = 0.7923$).
+\item \textbf{Only Deribit Skew BL passes Mincer--Zarnowitz calibration:} Testing $H_0: \alpha = 0, \beta = 1$ on realized $0/1$ settlements (Table 6, Panel A; Figure 6, Panel A), Deribit Skew BL cannot be rejected ($\hat{\alpha}=+0.0029, \hat{\beta}=1.0109$, Wald $p = 0.3997$; two-sided $p = 0.4038$). By contrast, \textbf{Polymarket CLOB rejects perfect calibration} ($\hat{\alpha}=-0.0079, \hat{\beta}=1.0276, t(\beta\neq 1)=+2.61$, Wald $p = 0.0166$; BTC $p = 0.0089$; ETH $p = 0.0453$): the negative intercept and $>1$ slope provide direct out-of-sample realization of the favorite-longshot bias.
+\item \textbf{Executable bid/ask settlement P\&L vs.\ binary tail variance:} Crossing live pre-expiry Polymarket bid/ask quotes whenever Deribit BL edge exceeds $0.5\text{¢}$, $1.0\text{¢}$, or $2.0\text{¢}$ (Table 6, Panel B; Figure 6, Panel B) produces realized P\&L of $+2.91\text{¢}$ ($+3.20\%$ ROI), $+3.41\text{¢}$ ($+3.86\%$ ROI), and $+5.17\text{¢}$ ($+5.86\%$ ROI, $93.3\%$ hit rate)---closely matching ex-ante BL edges ($2.65\text{¢}$--$4.57\text{¢}$). However, binary tail-loss variance ($t = 0.68$--$0.90$ over 6 days) combined with shallow L2 depth explains why arbitrage capital does not fully eliminate the retail FLB.
 \end{enumerate}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.96\textwidth]{figures/fig5_deepened_murphy_fomc_capacity.png}
 \caption{Figure 5: Time-to-Expiry Pricing Convergence and Live L2 Execution Capacity Frontier}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig7_settled_calibration_and_arb.png}
+\caption{Figure 6: Out-of-Sample Calibration Curve ($N=132$ Settled Contracts) and Executable Bid/Ask Settlement P\&L}
 \end{figure}
 
 \section{Discussion, Limitations, and Conclusion}

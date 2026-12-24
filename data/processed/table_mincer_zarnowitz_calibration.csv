@@ -1,0 +1,13 @@
+cohort,model,n_obs,alpha,se_alpha,beta,se_beta,t_beta_ne_1,r2,wald_stat_h0,wald_p_h0
+All Settled (N=132),Deribit Skew BL,132,0.0029,0.0136,1.0109,0.0107,1.01,0.9297,1.834,0.3997
+All Settled (N=132),Polymarket CLOB,132,-0.0079,0.014,1.0276,0.0106,2.61,0.9288,8.202,0.0166
+All Settled (N=132),Deribit Flat N(d2),132,-0.0008,0.0144,1.0223,0.0109,2.05,0.9269,6.439,0.04
+Two-Sided CLOB (N=90),Deribit Skew BL,90,0.0034,0.0186,1.0187,0.0163,1.14,0.8983,1.814,0.4038
+Two-Sided CLOB (N=90),Polymarket CLOB,90,-0.0118,0.0192,1.0435,0.016,2.71,0.8972,7.873,0.0195
+Two-Sided CLOB (N=90),Deribit Flat N(d2),90,-0.0023,0.0197,1.0375,0.0164,2.29,0.8946,6.445,0.0398
+BTC Settled (N=66),Deribit Skew BL,66,0.0081,0.0234,1.0146,0.0153,0.95,0.9233,5.328,0.0697
+BTC Settled (N=66),Polymarket CLOB,66,-0.0026,0.0237,1.0321,0.0162,1.98,0.9184,9.436,0.0089
+BTC Settled (N=66),Deribit Flat N(d2),66,0.0065,0.024,1.0256,0.0171,1.5,0.9169,7.569,0.0227
+ETH Settled (N=66),Deribit Skew BL,66,-0.0032,0.0124,1.009,0.0122,0.74,0.9364,0.743,0.6897
+ETH Settled (N=66),Polymarket CLOB,66,-0.0142,0.0138,1.0253,0.0112,2.27,0.9396,6.188,0.0453
+ETH Settled (N=66),Deribit Flat N(d2),66,-0.0093,0.0146,1.0216,0.011,1.96,0.9374,4.062,0.1312
